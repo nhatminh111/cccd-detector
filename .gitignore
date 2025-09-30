@@ -1,0 +1,40 @@
+# Python cache and envs
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.env.*
+.venv/
+venv/
+
+# Build/dist
+build/
+dist/
+
+# IDE/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Project data and artifacts
+sources/Database/database.db
+sources/Database/uploads/
+sources/static/results/
+sources/static/face/
+
+# Model weights (can exceed GitHub limits)
+sources/Database/OCR/weights/
+*.pt
+*.pth
+
+# YOLOv5 generated runs
+yolov5/runs/
+
+.DS_Store
+__pycache__/
+sources/Database/uploads
+sources/static/results
+sources/static/face
+.jpg

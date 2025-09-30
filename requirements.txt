@@ -1,0 +1,33 @@
+# Web framework
+fastapi
+uvicorn==0.17.6
+
+# Database
+databases
+aiosqlite
+
+# Template
+Jinja2
+python-multipart
+
+# AI/ML + CV
+torch
+torchvision
+numpy
+opencv-python
+Pillow==10.2.0
+PyYAML
+requests
+scipy
+tqdm
+shapely
+
+# OCR
+vietocr==0.3.13
+
+# YOLOv5
+yolov5
+
+# Tools
+pre-commit
+pylibsrtp
