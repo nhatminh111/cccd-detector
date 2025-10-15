@@ -18,6 +18,8 @@ from vietocr.tool.predictor import Predictor
 import json
 import base64
 from io import BytesIO
+import cv2
+from deepface import DeepFace
 
 import sources.Controllers.config as cfg
 from sources import app, templates
@@ -587,5 +589,93 @@ async def extract_cccd_frontend(front_image: UploadFile = File(...), back_image:
                 "data": {},
                 "source": "python_ocr",
                 "debug": error_details
+            }
+        )
+
+
+@app.post("/api/compare-faces")
+async def compare_faces(face_image: UploadFile = File(...), camera_image: UploadFile = File(...)):
+    """
+    API endpoint to compare two face images using DeepFace
+    Returns similarity score and match result
+    """
+    try:
+        # Save uploaded images temporarily
+        face_temp_path = f"./{UPLOAD_FOLDER}/face_temp.jpg"
+        camera_temp_path = f"./{UPLOAD_FOLDER}/camera_temp.jpg"
+        
+        # Save face image
+        face_contents = await face_image.read()
+        with open(face_temp_path, "wb") as f:
+            f.write(face_contents)
+        
+        # Save camera image
+        camera_contents = await camera_image.read()
+        with open(camera_temp_path, "wb") as f:
+            f.write(camera_contents)
+        
+        # Use DeepFace to compare faces
+        try:
+            # Verify faces using DeepFace
+            result = DeepFace.verify(
+                img1_path=face_temp_path,
+                img2_path=camera_temp_path,
+                model_name='Facenet',  # You can change to 'VGG-Face', 'OpenFace', 'DeepFace', 'DeepID', 'ArcFace', 'Dlib'
+                distance_metric='cosine',  # You can change to 'euclidean', 'euclidean_l2'
+                detector_backend='opencv'  # You can change to 'mtcnn', 'retinaface', 'mediapipe', 'ssd', 'dlib'
+            )
+            
+            # Clean up temporary files
+            try:
+                os.remove(face_temp_path)
+                os.remove(camera_temp_path)
+            except:
+                pass
+            
+            # Extract results - DeepFace returns verified boolean and distance
+            is_match = result['verified']  # This is the official result from DeepFace
+            distance = result['distance']  # Lower distance = more similar
+            
+            # For cosine distance: 0 = identical, 1 = completely different
+            # Convert to confidence: 1 - distance (higher confidence = more similar)
+            confidence = 1 - distance
+            
+            # Use DeepFace's built-in threshold for final decision
+            # DeepFace already applies appropriate thresholds internally
+            final_match = is_match
+            
+            return {
+                "success": True,
+                "is_match": final_match,
+                "confidence": float(confidence),
+                "distance": float(distance),
+                "threshold": "DeepFace built-in",
+                "model": "Facenet",
+                "message": f"Face comparison completed. {'✅ Match' if final_match else '❌ No match'} (Confidence: {confidence:.2f})"
+            }
+            
+        except Exception as face_error:
+            # Clean up temporary files
+            try:
+                os.remove(face_temp_path)
+                os.remove(camera_temp_path)
+            except:
+                pass
+            
+            return {
+                "success": False,
+                "error": f"Face comparison failed: {str(face_error)}",
+                "is_match": False,
+                "confidence": 0.0
+            }
+        
+    except Exception as e:
+        return JSONResponse(
+            status_code=500,
+            content={
+                "success": False,
+                "error": f"Face comparison service failed: {str(e)}",
+                "is_match": False,
+                "confidence": 0.0
             }
         )

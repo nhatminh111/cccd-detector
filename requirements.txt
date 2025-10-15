@@ -21,6 +21,8 @@ requests
 scipy
 tqdm
 shapely
+deepface
+tensorflow
 
 # OCR
 vietocr==0.3.13
